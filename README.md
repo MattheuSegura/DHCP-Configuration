@@ -204,11 +204,3 @@ When a client does not get an address or gets the wrong one, I would work from t
 - Validating a service from the server side when client testing is not possible
 - Understanding DHCP authorization in Active Directory and DHCP relay across subnets
 
-## 7. Next Steps
-
-- Set the lease durations to the lab's suggested values (8 hours, 1 day, 2 hours) and confirm them with `Get-DhcpServerv4Scope | Select-Object Name, LeaseDuration`
-- Authorize and verify DHCP on a network with a real client, and watch a lease happen
-- Practice a DHCP relay agent so a second subnet can reach this server
-- Learn DHCP failover or split scopes for a second DHCP server
-- Manage the same scopes with PowerShell
-- Link Group Policy objects and troubleshoot them with `gpresult`
