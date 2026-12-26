@@ -42,7 +42,9 @@ No device has the `.254` address in any of these subnets. In a real network that
 ### 3.1 Install the DHCP Server role
 On `DC01`, in **Server Manager**, selected **Manage > Add Roles and Features** and chose a role-based installation on `DC01` from the server pool. I checked **DHCP Server**, accepted the management tools with **Add Features**, and clicked through to **Install**. Afterward, **Tools** in Server Manager listed **DHCP**, and the dashboard shows a DHCP tile, which confirms the role is installed.
 
-At this point DHCP is installed but not configured. Until a scope exists, it hands out nothing.
+After the install, Server Manager prompted for a post-install configuration step. I completed it and authorized the DHCP server in Active Directory. A DHCP server that belongs to a domain must be authorized before it can hand out addresses. That is a security control: it stops an unauthorized server from handing out leases on the network.
+
+At this point DHCP is installed and authorized but has no scopes. Until a scope exists, it hands out nothing.
 
 ### 3.2 Open the DHCP console
 In Server Manager, selected **Tools > DHCP**. The console shows `dc01.lab.local` with **IPv4** and **IPv6** underneath. Every screenshot below is from this console.
@@ -163,9 +165,9 @@ Since clients cannot test a lease here, I validated from the server side. The fi
 | Exclusions fall inside the scope ranges | `.10`-`.20` inside `.10`-`.200`; `.10`-`.30` inside `.10`-`.150`; `.50`-`.60` inside `.50`-`.250` (screenshots 01 to 07) |
 | Options reflect the correct gateway and DNS | Screenshots 09 to 11 show `003` as `.254` for each subnet, `006` as `192.168.161.128`, and `015` as `lab.local` |
 | Reservation appears under the correct scope | `[192.168.1.15] Printer` under Users LAN (screenshot 12) |
-| DHCP service is running | The DHCP tile in Server Manager shows manageability with no events or services flagged (screenshot 13) |
+| DHCP service is running | I restarted the DHCP service and confirmed it was running. The DHCP tile in Server Manager shows manageability with no events or services flagged (screenshot 13) |
 
-In the first screenshots, the IPv4 icon in the console carries a red arrow and the right pane carries an **Authorize the DHCP Server** notice. The final screenshot shows the IPv4 icon with a green indicator instead. A DHCP server that belongs to an Active Directory domain must be authorized in Active Directory before it can hand out addresses, and that is a security control: it stops an unauthorized server from handing out leases on the network.
+In the first screenshots, the IPv4 icon in the console carries a red arrow and the right pane carries an **Authorize the DHCP Server** notice. After I restarted the DHCP service, the console showed the server as running with all three scopes active and ready to distribute addresses. The final screenshot shows the IPv4 icon with a green indicator.
 
 ## 4. Key Takeaways
 
