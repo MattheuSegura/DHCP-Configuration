@@ -1,6 +1,6 @@
 # DHCP-Configuration
 
-A hands-on lab that sets up a Windows Server DHCP service the way a corporate network would: three scopes for three kinds of network, exclusions that protect infrastructure addresses, scope options for the gateway and DNS, different lease times for different devices, and a reservation for a printer. It builds on the domain from my [first Active Directory lab](https://github.com/MattheuSegura/active-directory-lab-vmware), my [second lab on directories and identities](https://github.com/MattheuSegura/Active-Directory-Lab-Directories-Identities) and my [third lab on authentication and DNS](https://github.com/MattheuSegura/Active-Directory-Lab-Authentication-DNS).
+A hands-on lab that sets up a Windows Server DHCP service the way a corporate network would: three scopes for three kinds of network, exclusions that protect infrastructure addresses, scope options for the gateway and DNS, lease duration and how it should fit each kind of device, and a reservation for a printer. It builds on the domain from my [first Active Directory lab](https://github.com/MattheuSegura/active-directory-lab-vmware), my [second lab on directories and identities](https://github.com/MattheuSegura/Active-Directory-Lab-Directories-Identities) and my [third lab on authentication and DNS](https://github.com/MattheuSegura/Active-Directory-Lab-Authentication-DNS).
 
 ---
 
@@ -8,7 +8,9 @@ A hands-on lab that sets up a Windows Server DHCP service the way a corporate ne
 
 I installed the DHCP Server role on my existing domain controller, `DC01`, and configured it entirely from the DHCP management console. DHCP is the service that hands IP addresses and network settings to devices automatically, so nobody has to type them in by hand. A DHCP server does nothing until it has at least one **scope**: a range of addresses for one network, plus the rules for handing them out.
 
-I built three scopes for a pretend corporate network: a Users LAN, a Corporate Voice network and a Guest Wi-Fi network. Each one has an exclusion range that keeps part of the address pool away from clients, a lease duration that fits the devices on that network, and options that tell clients their gateway, DNS server and domain name. I then created one reservation so a printer always receives the same address.
+I built three scopes for a pretend corporate network: a Users LAN, a Corporate Voice network and a Guest Wi-Fi network. Each one has an exclusion range that keeps part of the address pool away from clients, a lease duration, and options that tell clients their gateway, DNS server and domain name. I then created one reservation so a printer always receives the same address.
+
+The lab suggests a different lease duration for each network: 8 hours, 1 day and 2 hours. I left all three scopes at the wizard's default of 8 days, so the lease durations below are the defaults, and the lab's suggested values are explained as the design reasoning.
 
 This lab is server-side only. The lab is written for a cloud environment where virtual machine network cards get their addresses from the platform and ignore a Windows DHCP server, and my VMware network does not have clients on these pretend subnets either. Success here means the configuration is correct and can be validated from the server, not that a client received a lease.
 
@@ -58,7 +60,7 @@ Right-clicked **IPv4 > New Scope** and entered:
 | Start / end address | `192.168.1.10` to `192.168.1.200` |
 | Subnet mask | `255.255.255.0` (length 24) |
 | Exclusion | `192.168.1.10` to `192.168.1.20` |
-| Lease duration | 8 hours |
+| Lease duration | 8 days (default). The lab suggests 8 hours. |
 
 ![Users LAN address range](screenshots/01_users_lan_ip_range.png)
 
@@ -68,7 +70,7 @@ The exclusion range is added on the next page. It lists `192.168.1.10 to 192.168
 
 ![Users LAN exclusion](screenshots/02_users_lan_exclusion.png)
 
-The wizard then asks for the lease duration. This employee-workstation scope uses 8 hours, which suits desktops that connect and disconnect during a working day.
+The wizard then asks for the lease duration. I left it at the default of 8 days. The lab suggests 8 hours for this employee-workstation scope, which suits desktops that connect and disconnect during a working day.
 
 ![Lease Duration page of the New Scope Wizard](screenshots/03_users_lan_lease_page.png)
 
@@ -83,7 +85,7 @@ Created a second scope under **IPv4** with the same wizard:
 | Start / end address | `192.168.2.10` to `192.168.2.150` |
 | Subnet mask | `255.255.255.0` (length 24) |
 | Exclusion | `192.168.2.10` to `192.168.2.30` |
-| Lease duration | 1 day |
+| Lease duration | 8 days (default). The lab suggests 1 day. |
 
 ![Corporate Voice address range](screenshots/04_corporate_voice_ip_range.png)
 
@@ -100,11 +102,11 @@ Created a third scope:
 | Start / end address | `192.168.3.50` to `192.168.3.250` |
 | Subnet mask | `255.255.255.0` (length 24) |
 | Exclusion | `192.168.3.50` to `192.168.3.60` |
-| Lease duration | 2 hours |
+| Lease duration | 8 days (default). The lab suggests 2 hours. |
 
 ![Guest Wi-Fi address range](screenshots/06_guest_wifi_ip_range.png)
 
-The excluded block is for wireless controllers and captive-portal appliances. Guest networks favor short leases because devices come and go constantly, so a short lease returns an address to the pool quickly.
+The excluded block is for wireless controllers and captive-portal appliances. Guest networks favor short leases because devices come and go constantly, so a short lease returns an address to the pool quickly. With the default 8 days, a guest device that leaves keeps its address reserved for far longer than needed.
 
 ![Guest Wi-Fi exclusion](screenshots/07_guest_wifi_exclusion.png)
 
@@ -197,13 +199,14 @@ When a client does not get an address or gets the wrong one, I would work from t
 - Designing and creating multiple DHCP scopes for different network types
 - Using exclusions to protect infrastructure addresses, and calculating the usable pool after exclusions
 - Configuring DHCP options (003 router, 006 DNS servers, 015 DNS domain name) per scope
-- Choosing lease durations to match device behavior
+- Understanding how lease duration should match device behavior
 - Creating DHCP reservations and explaining when to use them instead of static addresses
 - Validating a service from the server side when client testing is not possible
 - Understanding DHCP authorization in Active Directory and DHCP relay across subnets
 
 ## 7. Next Steps
 
+- Set the lease durations to the lab's suggested values (8 hours, 1 day, 2 hours) and confirm them with `Get-DhcpServerv4Scope | Select-Object Name, LeaseDuration`
 - Authorize and verify DHCP on a network with a real client, and watch a lease happen
 - Practice a DHCP relay agent so a second subnet can reach this server
 - Learn DHCP failover or split scopes for a second DHCP server
