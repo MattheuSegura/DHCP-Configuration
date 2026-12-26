@@ -10,7 +10,7 @@ I installed the DHCP Server role on my existing domain controller, `DC01`, and c
 
 I built three scopes for a pretend corporate network: a Users LAN, a Corporate Voice network and a Guest Wi-Fi network. Each one has an exclusion range that keeps part of the address pool away from clients, a lease duration, and options that tell clients their gateway, DNS server and domain name. I then created one reservation so a printer always receives the same address.
 
-The lab suggests a different lease duration for each network: 8 hours, 1 day and 2 hours. I left all three scopes at the wizard's default of 8 days, so the lease durations below are the defaults, and the lab's suggested values are explained as the design reasoning.
+I left the lease duration of all three scopes at the wizard's default of 8 days.
 
 This lab is server-side only. The lab is written for a cloud environment where virtual machine network cards get their addresses from the platform and ignore a Windows DHCP server, and my VMware network does not have clients on these pretend subnets either. Success here means the configuration is correct and can be validated from the server, not that a client received a lease.
 
@@ -60,7 +60,7 @@ Right-clicked **IPv4 > New Scope** and entered:
 | Start / end address | `192.168.1.10` to `192.168.1.200` |
 | Subnet mask | `255.255.255.0` (length 24) |
 | Exclusion | `192.168.1.10` to `192.168.1.20` |
-| Lease duration | 8 days (default). The lab suggests 8 hours. |
+| Lease duration | 8 days (default) |
 
 ![Users LAN address range](screenshots/01_users_lan_ip_range.png)
 
@@ -70,7 +70,7 @@ The exclusion range is added on the next page. It lists `192.168.1.10 to 192.168
 
 ![Users LAN exclusion](screenshots/02_users_lan_exclusion.png)
 
-The wizard then asks for the lease duration. I left it at the default of 8 days. The lab suggests 8 hours for this employee-workstation scope, which suits desktops that connect and disconnect during a working day.
+The wizard then asks for the lease duration. I left it at the default of 8 days.
 
 ![Lease Duration page of the New Scope Wizard](screenshots/03_users_lan_lease_page.png)
 
@@ -85,7 +85,7 @@ Created a second scope under **IPv4** with the same wizard:
 | Start / end address | `192.168.2.10` to `192.168.2.150` |
 | Subnet mask | `255.255.255.0` (length 24) |
 | Exclusion | `192.168.2.10` to `192.168.2.30` |
-| Lease duration | 8 days (default). The lab suggests 1 day. |
+| Lease duration | 8 days (default) |
 
 ![Corporate Voice address range](screenshots/04_corporate_voice_ip_range.png)
 
@@ -102,7 +102,7 @@ Created a third scope:
 | Start / end address | `192.168.3.50` to `192.168.3.250` |
 | Subnet mask | `255.255.255.0` (length 24) |
 | Exclusion | `192.168.3.50` to `192.168.3.60` |
-| Lease duration | 8 days (default). The lab suggests 2 hours. |
+| Lease duration | 8 days (default) |
 
 ![Guest Wi-Fi address range](screenshots/06_guest_wifi_ip_range.png)
 
